@@ -1,299 +1,241 @@
-# Fishy AI — Your Intelligent AI Companion
+# Sentinel Mobile — AI-Powered Mobile Application Security Platform
 
-> **A modern, minimalist conversational AI application powered by OpenRouter, featuring a structured ingestion firewall, context-aware reasoning, and persistent Neon PostgreSQL memory.**
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.128-009688.svg?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF.svg?logo=kotlin&logoColor=white)](https://kotlinlang.org)
+[![Swift](https://img.shields.io/badge/Swift-SwiftUI-FA7343.svg?logo=swift&logoColor=white)](https://developer.apple.com/swift/)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg?logo=docker&logoColor=white)](https://www.docker.com/)
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
----
-
-## 1. Executive Summary & Brand Identity
-
-**Fishy AI** is an intelligent conversational AI companion designed with a modern, distraction-free aesthetic inspired by ChatGPT. Beneath its calm, whitespace-driven interface lies a resilient **Structured Ingestion Firewall Architecture** that classifies user intent, detects operational risks, extracts key entities, and protects downstream workflows from hallucinated actions.
-
-### Design Principles
-- **Clean & Minimal**: Visually calm, centered chat stream (~800px max width) with an ocean-teal accent (`#0D9488`).
-- **Zero Distraction**: The primary focus is the conversational canvas; administrative and security telemetry is available on-demand via a slide-over sheet.
-- **Reliable Guardrails**: Enforces explicit action boundaries so the model never claims external transactional execution (refunds, payments, direct database mutations).
-- **Persistent & Private**: Secure long-term memory powered by Neon PostgreSQL with one-click Incognito mode for ephemeral chats.
+> **Sentinel Mobile** is a production-oriented cross-platform cybersecurity application designed to identify malicious mobile applications, suspicious behaviors, potential data exposure, malware indicators, and risky network communications.
 
 ---
 
-## 2. Technology Stack
+## 1. Core Product Philosophy
 
-### Frontend
-- **Framework**: React 18 + Vite 5 + TypeScript 5
-- **Styling**: Tailwind CSS 3 (Custom Light `#FFFFFF` & Dark `#212121` themes, Ocean-Teal accents)
-- **Icons**: Lucide React
-- **Markdown & Code**: `react-markdown` with `remark-gfm` and syntax-highlighted code blocks
-- **Streaming**: Server-Sent Events (SSE) reader with instant token-by-token rendering
-
-### Backend
-- **Framework**: Python 3.12+ / FastAPI
-- **Validation**: Pydantic v2 schemas with automated feedback retries
-- **Database ORM**: SQLAlchemy 2.0 (Async) + `asyncpg` driver + Alembic migrations
-- **HTTP Client**: HTTPX for asynchronous OpenRouter API communication
-- **Testing**: Pytest with in-memory SQLite and mock fixtures
-
-### AI Engine
-- **Provider**: OpenRouter API (`https://openrouter.ai/api/v1`)
-- **Default Model**: `nvidia/nemotron-3-ultra-550b-a55b:free` (configurable via environment variables or UI selector)
-- **Supported Models**: Nemotron 3 Ultra, Llama 3.3 70B, Gemini 2.0 Flash, Mistral 7B, DeepSeek R1
-
-### Database & Deployment
-- **Database**: Neon Serverless PostgreSQL with SSL connection pooling
-- **Frontend Hosting**: Vercel (`vercel.json` SPA configuration)
-- **Backend Hosting**: Render (`render.yaml` web service configuration)
+> **"Do not simply tell users whether an application is safe. Explain what it does, what was observed, what information may be exposed, and what evidence supports the conclusion. Never claim that an application is malicious without sufficient evidence."**
 
 ---
 
-## 3. Core Architecture & Pipeline
+## 2. Monorepo Architecture
 
 ```
-                    ┌───────────────────────────────────────────────┐
-                    │            Fishy AI Web Interface             │
-                    │        (Minimalist Conversational UI)         │
-                    └───────────────────────┬───────────────────────┘
-                                            │
-                        POST /api/analyze/stream (SSE)
-                                            │
-                                            ▼
-                    ┌───────────────────────────────────────────────┐
-                    │            FastAPI Backend Engine             │
-                    │   (CORS, Rate Limiting, Request ID Tracing)   │
-                    └───────┬───────────────────────────────┬───────┘
-                            │                               │
-         Stage 1: Classification & Ingestion                │ Stage 2: Contextual Generation
-                            │                               │
-                            ▼                               ▼
-               ┌─────────────────────────┐     ┌─────────────────────────┐
-               │    OpenRouter API       │     │     OpenRouter API      │
-               │  (Classifier Model)     │     │    (Response Model)     │
-               └────────────┬────────────┘     └────────────┬────────────┘
-                            │                               │
-                            ▼                               │
-               ┌─────────────────────────┐                  │
-               │   Pydantic v2 Schema    │                  │
-               │  Validation & Retries   │                  │
-               └────────────┬────────────┘                  │
-                            │                               │
-                            └───────────────┬───────────────┘
-                                            │
-                           Stage 3: Persistence & Memory
-                                            │
-                                            ▼
-                           ┌─────────────────────────────────┐
-                           │      Neon PostgreSQL Cloud      │
-                           │ (conversations, messages,       │
-                           │  classification_results)        │
-                           └─────────────────────────────────┘
-```
-
-### Stage 1 — Understand & Classify
-When a user sends a message:
-1. Inbound payload is received and validated against `IngestionRequest`.
-2. The message is sent to OpenRouter requesting a strict JSON classification output.
-3. The response is validated by `ClassificationResult` (Pydantic v2).
-4. If malformed, automatic retry loops repair the output up to 3 times.
-5. Standard categories evaluated:
-   - `General inquiry`
-   - `Payment issue`
-   - `Billing issue`
-   - `Order tracking`
-   - `Technical support`
-   - `Account access`
-   - `Refund request`
-   - `Complaint`
-   - `Feature request`
-   - `Greeting`
-   - `Other`
-6. Telemetry captured: `intent`, `confidence_score` (0.00-1.00), `risk_level` (`Low`, `Medium`, `High`, `Critical`), `priority` (`Low`, `Normal`, `High`, `Urgent`), `sentiment`, `requires_human_review`, and `extracted_entities`.
-
-### Stage 2 — Context-Aware Response Generation
-1. Stage 1 classification metadata is injected into the context window alongside the conversation history.
-2. System guardrails enforce strict action boundaries (preventing false claims of financial transactions or order modifications).
-3. Tokens are streamed to the client using SSE.
-
-### Stage 3 — Conversation Persistence & Privacy
-- Persistent storage of sessions, user queries, assistant replies, and classification audits in Neon PostgreSQL.
-- Support for conversation creation, history retrieval, rename, archive, restore, and cascade deletion.
-- **Incognito Mode**: Sessions marked incognito bypass database persistence completely.
-
----
-
-## 4. Project Structure
-
-```
-.
-├── backend/
-│   ├── alembic/                    # Database migrations
-│   │   ├── versions/
-│   │   │   └── 001_initial_schema.py
-│   │   └── env.py
+sentinel-mobile/
+├── backend/                             # Python 3.12+ FastAPI Security Backend
 │   ├── app/
-│   │   ├── api/
-│   │   │   └── routes.py           # REST endpoints & SSE streaming
-│   │   ├── core/
-│   │   │   └── config.py           # Application settings
-│   │   ├── middleware/
-│   │   │   └── request_id.py       # Distributed request ID tracing
-│   │   ├── models/
-│   │   │   ├── base.py
-│   │   │   ├── classification.py   # Classification metadata model
-│   │   │   ├── conversation.py     # Conversation table model
-│   │   │   └── message.py          # Message history model
-│   │   ├── schemas/
-│   │   │   ├── conversation.py     # Pydantic schemas for conversations
-│   │   │   └── ingestion.py        # Pydantic schemas for firewall
-│   │   ├── services/
-│   │   │   ├── classification_service.py # Stage 1 ingestion logic
-│   │   │   ├── conversation_service.py   # Stage 3 database operations
-│   │   │   ├── openrouter_service.py     # OpenRouter client & catalog
-│   │   │   └── response_service.py       # Stage 2 generation logic
-│   │   ├── database.py             # Neon connection pool & session factory
-│   │   └── main.py                 # FastAPI application factory
-│   ├── tests/
-│   │   ├── conftest.py             # In-memory SQLite fixtures
-│   │   ├── test_classification.py  # Stage 1 unit tests
-│   │   ├── test_conversations.py   # Stage 3 CRUD & incognito tests
-│   │   ├── test_health.py          # Health & model catalog tests
-│   │   └── test_responses.py       # Stage 2 generation tests
-│   ├── alembic.ini
-│   ├── pytest.ini
-│   ├── requirements.txt
-│   └── requirements-dev.txt
-├── frontend-react/
-│   ├── public/
-│   │   ├── favicon.svg             # Geometric fish favicon
-│   │   └── logo.svg                # Fishy AI emblem
+│   │   ├── api/v1/                     # Versioned REST APIs (33 endpoints)
+│   │   │   ├── auth.py                 # JWT Authentication & RBAC
+│   │   │   ├── uploads.py              # Quarantine Upload & Signed Download
+│   │   │   ├── scans.py                # Scan Orchestration & Timeline
+│   │   │   ├── reports.py              # Security Reports & PDF Export
+│   │   │   ├── monitoring.py           # 24h/48h/72h Behaviour Monitoring
+│   │   │   ├── alerts.py               # Real-Time Security Alerts
+│   │   │   ├── threat_intel.py         # Threat Indicator Matching
+│   │   │   ├── devices.py              # Fleet Device Registration & Heartbeats
+│   │   │   ├── consent.py              # Consent Management & GDPR Data Export
+│   │   │   └── llm_analyst.py          # OpenRouter AI Security Analyst Q&A
+│   │   ├── core/                       # Security, Config & Isolated Storage
+│   │   ├── db/                         # SQLAlchemy 2.0 Base & Session
+│   │   ├── models/                     # 16 PostgreSQL Database Models
+│   │   ├── schemas/                    # Pydantic v2 Request/Response Schemas
+│   │   └── services/
+│   │       ├── static_analysis/        # Decompilation, Manifest & MobSF Client
+│   │       ├── threat_engine/          # Deterministic Rules Catalog & YARA Scanner
+│   │       ├── ml_engine/              # Scikit-learn/LightGBM Calibrated Classifier
+│   │       ├── risk_engine/            # 5-Dimension Risk Scoring Engine
+│   │       ├── llm_analyst/            # OpenRouter AI Threat Analyst
+│   │       ├── reporting/              # ReportLab Professional PDF Generator
+│   │       └── scan_orchestrator.py    # End-to-End Vertical Slice Coordinator
+│   ├── tests/                          # Automated Pytest Suite (Unit & Integration)
+│   └── Dockerfile                      # Production Dockerfile
+├── mobile-android/                      # Native Android Kotlin Application
+│   ├── app/src/main/
+│   │   ├── AndroidManifest.xml         # VpnService & Targeted Package Queries
+│   │   └── java/com/sentinelmobile/
+│   │       ├── data/                   # Retrofit API, Room DB & KeystoreManager
+│   │       ├── service/                # SentinelVpnService & WorkManager Sync
+│   │       └── ui/
+│   │           ├── theme/              # Cybersecurity Dark/Light Aesthetic
+│   │           ├── navigation/         # NavHost & Screen Routes
+│   │           └── screens/            # 10 Jetpack Compose Screens
+│   └── build.gradle.kts
+├── mobile-ios/                          # Native iOS SwiftUI Application Foundation
+│   ├── Package.swift
+│   └── SentinelMobile/
+│       ├── Services/                   # URLSession APIClient & KeychainManager
+│       │   └── NetworkExtensionHandler.swift # Documented Entitlement Boundaries
+│       ├── Models/                     # Swift Decodable DTOs
+│       └── Views/                      # 10 SwiftUI Screens
+├── frontend-react/                      # Enterprise Cybersecurity Web Console
 │   ├── src/
-│   │   ├── components/
-│   │   │   ├── chat/
-│   │   │   │   ├── ChatMessage.tsx     # Message item with markdown & actions
-│   │   │   │   ├── CodeBlock.tsx       # Syntax highlighter with copy button
-│   │   │   │   ├── MessageComposer.tsx # Auto-expanding input & model pill
-│   │   │   │   └── WelcomeScreen.tsx   # ChatGPT-style hero & prompt chips
-│   │   │   ├── intelligence/
-│   │   │   │   └── IntelligenceDetails.tsx # Slide-over inspection drawer
-│   │   │   ├── settings/
-│   │   │   │   └── SettingsDialog.tsx  # Multi-tab settings modal
-│   │   │   ├── sidebar/
-│   │   │   │   ├── AppSidebar.tsx      # Date-grouped collapsible sidebar
-│   │   │   │   ├── ArchivedChatsModal.tsx
-│   │   │   │   └── SearchModal.tsx
-│   │   │   └── ui/
-│   │   │       ├── Badge.tsx
-│   │   │       ├── Button.tsx
-│   │   │       ├── FishyLogo.tsx       # Reusable geometric fish logo
-│   │   │       ├── Modal.tsx
-│   │   │       └── Skeleton.tsx
-│   │   ├── contexts/
-│   │   │   ├── ChatContext.tsx     # State management & SSE streaming
-│   │   │   └── ThemeContext.tsx    # Light/dark mode persistence
-│   │   ├── pages/
-│   │   │   └── ChatPage.tsx        # Main application layout
-│   │   ├── services/
-│   │   │   └── api.ts              # Backend API & SSE reader
-│   │   ├── types/
-│   │   │   └── index.ts            # TypeScript interfaces
-│   │   ├── index.css               # Tailwind directives & design tokens
-│   │   ├── main.tsx                # React entry point
-│   │   └── vite-env.d.ts
-│   ├── package.json
-│   ├── tailwind.config.js
-│   ├── tsconfig.json
-│   └── vite.config.ts
-├── render.yaml                     # Render backend deployment spec
-├── vercel.json                     # Vercel frontend deployment spec
+│   │   ├── components/layout/          # SentinelLayout, Navigation & Status Bar
+│   │   ├── pages/                      # Dashboard, Scanner, Reports, Monitoring, Alerts, Settings
+│   │   ├── services/                   # SentinelApiService (FastAPI REST Client)
+│   │   └── types/                      # TypeScript Definitions matching Pydantic Models
+│   └── package.json                    # React 18, Vite & Tailwind CSS
+├── samples/                             # Sample APK Generator & Test Binaries
+│   ├── generate_sample_apk.py          # Synthetic Test APK Generator
+│   ├── clean_banking_app.apk           # Clean Reference Benchmark
+│   ├── malicious_bankbot_sample.apk    # High-Risk DCL / Overlay Sample
+│   └── test_runner.py                  # Standalone Vertical Slice Runner
+├── docs/
+│   └── SECURITY.md                     # Threat Modeling & Privacy Charter
+├── docker-compose.yml                  # PostgreSQL 16, Redis 7, Backend & MobSF
 └── README.md
 ```
 
 ---
 
-## 5. Quickstart Guide
+## 3. The 9-Stage Analysis Timeline
 
-### Prerequisites
-- Node.js 18+ and npm
-- Python 3.12+
-- OpenRouter API key
-- Neon PostgreSQL connection string
+When an APK or IPA is submitted for security evaluation, Sentinel Mobile executes a live 9-stage analysis pipeline:
 
-### 1. Backend Setup
+```
+[1. File Validation] ➔ [2. Hash Calculation] ➔ [3. Static Analysis]
+         │                       │                      │
+[4. Permission Audit] ➔ [5. Network Intel]  ➔ [6. Dynamic Sandbox]
+         │                       │                      │
+[7. Rules & YARA]    ➔ [8. Risk Scoring]   ➔ [9. Report & PDF]
+```
+
+1. **File Integrity Validation**: Verifies format integrity, MIME magic bytes, and size boundaries.
+2. **Cryptographic Hash Computation**: Calculates SHA-256, SHA-1, and MD5 checksums.
+3. **Manifest & Bytecode Decompilation**: Extracts `AndroidManifest.xml` / `Info.plist`, DEX classes, code signing certificates.
+4. **Security Permission Auditing**: Classifies requested permissions into dangerous, signature, and normal privilege tiers.
+5. **Network Indicator Analysis**: Discovers remote hostnames, hardcoded direct IP endpoints, and cleartext traffic flags.
+6. **Dynamic Sandbox Environment**: Evaluates runtime baseline observations.
+7. **Threat Rule & Signature Correlation**: Evaluates deterministic rules catalog and YARA signatures.
+8. **Multi-Dimensional Risk Scoring**: Computes weighted scores across 5 dimensions with evidence deduplication.
+9. **Evidence-Backed Report Synthesis**: Generates executive report, recommendations roadmap, and official ReportLab PDF.
+
+---
+
+## 4. Multi-Dimensional Risk Engine
+
+```
+Overall Risk Score = (Static × 0.20) + (Runtime × 0.25) + (Network × 0.20) + (Data × 0.25) + (Reputation × 0.10)
+```
+
+| Score Range | Risk Tier | Deterministic Verdict |
+|---|---|---|
+| **0 – 19** | Low | `CLEAN` |
+| **20 – 39** | Guarded | `CLEAN` |
+| **40 – 59** | Moderate | `SUSPICIOUS` |
+| **60 – 79** | High | `SUSPICIOUS` |
+| **80 – 100** | Critical | `MALICIOUS` |
+
+*If evidence is insufficient to reach a verifiable conclusion, Sentinel Mobile returns `INCONCLUSIVE`.*
+
+---
+
+## 5. Verified End-to-End Execution Flow
+
+The vertical slice was demonstrated and verified end to end on a crafted malicious banking trojan APK:
+
+```
+==================================================================
+  SENTINEL MOBILE — END-TO-END VERTICAL SLICE DEMONSTRATION
+==================================================================
+Step 1: Initializing in-memory SQLite security schema...
+ -> 16 security tables created successfully.
+Step 2: Creating Enterprise Security Analyst user...
+ -> User created: Dr. Alex Rivera (lead.analyst@sentinelmobile.org)
+Step 3: Storing uploaded target APK in isolated quarantine...
+ -> Stored: data_storage\uploads\e9946f40cc2cc47e...apk (999 bytes)
+ -> Checksum: e9946f40cc2cc47e2a5c61a351647b747d6c00cf4f3a2bfc24326d64d3a4a124
+Step 4: Registering AppAsset in database...
+Step 5: Launching ScanJob...
+Step 6: Executing scan_orchestrator.execute_scan...
+ -> Scan finished in 0.82s!
+
+======================= AUDIT FINDINGS =======================
+Target App ID        : com.evilcorp.trojan.bankbot
+Scan Status          : COMPLETED (Progress: 100%)
+Timeline Progression : 9/9 Stages Completed
+  [Stage 1] File Integrity Validation: File validated for format and integrity.
+  [Stage 2] Cryptographic Hash Computation: SHA-256: e9946f40cc2cc47e... verified.
+  [Stage 3] Manifest & Bytecode Decompilation: Decompiling package structures and certificates...
+  [Stage 4] Security Permission Auditing: Audited 7 requested permissions (6 dangerous).
+  [Stage 5] Network Indicator Analysis: Inspected 2 hostnames and 1 hardcoded IP destinations.
+  [Stage 6] Dynamic Sandbox Correlation: Dynamic runtime sandbox evaluation complete / static baseline confirmed.
+  [Stage 7] Threat Rule & Signature Correlation: Executing deterministic detection rules & YARA signatures...
+  [Stage 8] Multi-Dimensional Risk Scoring: Overall Risk Score: 68.0/100 (High) • Verdict: SUSPICIOUS
+  [Stage 9] Evidence-Backed Report Synthesis: Security report synthesized and PDF document rendered.
+
+Extracted Findings   : 9 Confirmed Issues
+  * [HIGH] RULE-PERM-001: High-Risk Dangerous Permissions Combination
+  * [CRITICAL] RULE-PERM-003: Overlay Attack & Accessibility Service Threat
+  * [HIGH] RULE-CONF-001: Application Distributed in Debuggable State
+  * [MEDIUM] RULE-CONF-002: Insecure Application Backup Flag Enabled
+  * [MEDIUM] RULE-CONF-003: Cleartext HTTP Traffic Permitted
+  * [CRITICAL] RULE-CODE-001: Dynamic Untrusted Code Loading (DCL)
+  * [HIGH] RULE-CODE-002: Arbitrary Shell Execution Mechanism
+  * [HIGH] RULE-NET-001: Hardcoded Non-Standard IP Endpoint
+  * [HIGH] RULE-CERT-001: Signed with Insecure Android Debug Keystore
+
+==================== RISK ENGINE ASSESSMENT ===================
+Overall Risk Score   : 68.0 / 100
+Risk Classification  : HIGH
+Deterministic Verdict: SUSPICIOUS
+Confidence Score     : 95.0%
+
+Official PDF Report  : data_storage\reports\Sentinel_Report_e9946f40cc2c...pdf (5,665 bytes)
+```
+
+---
+
+## 6. Mobile Application Features
+
+### Android Application (Jetpack Compose)
+1. **Screen 1: Onboarding**: Product intro, capabilities disclosure, privacy charter consent, login & registration.
+2. **Screen 2: Home Dashboard**: Overall posture badge (`SECURE` / `COMPROMISED`), audited apps count, active monitoring session, quick scan and upload triggers.
+3. **Screen 3: Application Scanner**: Installed application list via `PackageManager`, targeted visibility queries, instant scan vs 24h/48h/72h monitoring duration selection.
+4. **Screen 4: Analysis Progress**: Live 9-stage pipeline progress bar and animated stage checklists.
+5. **Screen 5: Security Details**: Checksums, signing certificate subject/issuer, debug keystore status, permission audits.
+6. **Screen 6: Behaviour Monitoring**: Consent-based `VpnService` network metadata capture, live connection events, start/stop/pause controls.
+7. **Screen 7: Security Report**: Multi-dimensional risk score gauge, confirmed vs suspicious findings, recommendations roadmap, PDF export.
+8. **Screen 8: Alerts**: Priority incident feed (Critical, High, Medium, Info) with recommended actions.
+9. **Screen 9: History**: Previous audit logs, reports, and sessions.
+10. **Screen 10: Settings**: Account role, consent toggles, GDPR data export (JSON), account deletion.
+
+### iOS Application (SwiftUI)
+- Native SwiftUI with unified styling, URLSession networking, Keychain token storage, and documented NetworkExtension entitlement boundaries.
+
+---
+
+## 7. Running Locally
+
+### Docker Compose (Recommended)
+```bash
+docker compose up -d
+```
+Services started:
+- PostgreSQL 16 on port `5432`
+- Redis 7 on port `6379`
+- FastAPI API on port `8000` (Docs: `http://localhost:8000/docs`, Metrics: `http://localhost:8000/metrics`)
+- Celery Asynchronous Worker (`sentinel_celery_worker`)
+- MobSF on port `8008`
+
+### Running Backend Locally
 ```bash
 cd backend
-
-# Create virtual environment
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .\.venv\Scripts\Activate.ps1
-
-# Install dependencies
-pip install -r requirements-dev.txt
-
-# Configure environment
-cp .env.example .env
-# Fill in OPENROUTER_API_KEY and DATABASE_URL in .env
-
-# Run migrations
-alembic upgrade head
-
-# Start API server
+pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
 ```
 
-### 2. Frontend Setup
+### Running Automated Test Suite
+```bash
+python -m pytest backend/tests/test_storage.py backend/tests/test_binary_inspector.py backend/tests/test_ipa_inspector.py backend/tests/test_rules_engine.py backend/tests/test_risk_scoring.py backend/tests/test_pdf_report.py backend/tests/test_dynamic_sandbox.py backend/tests/test_telemetry.py -v
+```
+
+### Running End-to-End Vertical Slice Demonstration
+```bash
+python samples/test_runner.py
+```
+
+### Running Enterprise Web Console
 ```bash
 cd frontend-react
-
-# Install dependencies
 npm install
-
-# Start Vite dev server
 npm run dev
+# Open http://localhost:5173
 ```
-
-The application is now accessible at `http://localhost:5173`.
-
----
-
-## 6. Automated Testing
-
-Run the comprehensive backend pytest suite:
-```bash
-cd backend
-python -m pytest -v
-```
-
-Run the frontend TypeScript and production bundle check:
-```bash
-cd frontend-react
-npm run build
-```
-
----
-
-## 7. Deployment Guide
-
-### Deploy Backend to Render
-1. Connect your repository to [Render](https://render.com).
-2. Create a new **Web Service** using `render.yaml` or manually configure:
-   - **Root Directory**: `backend`
-   - **Build Command**: `pip install -r requirements.txt && alembic upgrade head`
-   - **Start Command**: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-   - **Health Check Path**: `/health`
-3. Add the required Environment Variables in Render:
-   - `OPENROUTER_API_KEY`
-   - `DATABASE_URL` (Neon PostgreSQL async connection string)
-   - `ALLOWED_ORIGINS` (e.g. `https://your-fishy-ai.vercel.app`)
-
-### Deploy Frontend to Vercel
-1. Connect your repository to [Vercel](https://vercel.com).
-2. Configure project settings:
-   - **Framework Preset**: Vite
-   - **Root Directory**: `frontend-react`
-   - **Build Command**: `npm run build`
-   - **Output Directory**: `dist`
-3. Add Environment Variable:
-   - `VITE_API_URL`: Your Render backend URL (e.g. `https://fishy-ai-backend.onrender.com`)
-
----
-
-## 8. License & Credits
-
-Built with precision for enterprise conversational AI workflows. Inspired by the ProHireNetworks workshop reference architecture and evolved into a production-grade conversational experience.

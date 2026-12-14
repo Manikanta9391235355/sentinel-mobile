@@ -1,0 +1,101 @@
+version: '3.8'
+
+services:
+  # PostgreSQL 16 Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: sentinel_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sentinel}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sentinel_secret}
+      POSTGRES_DB: ${POSTGRES_DB:-sentinel_mobile}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sentinel -d sentinel_mobile"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Redis 7 In-Memory Broker & Cache
+  redis:
+    image: redis:7-alpine
+    container_name: sentinel_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # Sentinel Mobile FastAPI Backend
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sentinel_api
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    environment:
+      ENVIRONMENT: production
+      DEBUG: "False"
+      DATABASE_URL: postgresql+asyncpg://sentinel:sentinel_secret@postgres:5432/sentinel_mobile
+      SYNC_DATABASE_URL: postgresql+psycopg://sentinel:sentinel_secret@postgres:5432/sentinel_mobile
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-sentinel-prod-security-token-secret-2026}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-google/gemini-2.0-flash-001}
+      MOBSF_API_URL: http://mobsf:8000
+      MOBSF_ENABLED: "True"
+    volumes:
+      - sentinel_storage:/app/data_storage
+    restart: unless-stopped
+
+  # Celery Distributed Scan Worker
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: sentinel_celery_worker
+    command: ["celery", "-A", "app.celery_app.celery_app", "worker", "--loglevel=info", "--concurrency=2"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+asyncpg://sentinel:sentinel_secret@postgres:5432/sentinel_mobile
+      SYNC_DATABASE_URL: postgresql+psycopg://sentinel:sentinel_secret@postgres:5432/sentinel_mobile
+      REDIS_URL: redis://redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-sentinel-prod-security-token-secret-2026}
+      MOBSF_API_URL: http://mobsf:8000
+      MOBSF_ENABLED: "True"
+    volumes:
+      - sentinel_storage:/app/data_storage
+    restart: unless-stopped
+
+  # MobSF Mobile Security Framework
+  mobsf:
+    image: opensecurity/mobsf:latest
+    container_name: sentinel_mobsf
+    ports:
+      - "8008:8000"
+    environment:
+      - MOBSF_API_KEY=${MOBSF_API_KEY:-mobsf_api_key_default_sentinel_mobile}
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:
+  sentinel_storage:

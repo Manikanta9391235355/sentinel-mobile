@@ -1,14 +1,14 @@
-name: Fishy AI CI
+name: Sentinel Mobile CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
   backend-test:
-    name: Backend Tests & Lint
+    name: Backend Tests & Security Engine Validation
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -29,15 +29,17 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-dev.txt
 
-      - name: Run Pytest Suite
+      - name: Run Core Security Pytest Suite
         run: |
-          python -m pytest -v
+          python -m pytest tests -v
         env:
           DATABASE_URL: "sqlite+aiosqlite:///:memory:"
-          OPENROUTER_API_KEY: "test-key"
+          SECRET_KEY: "ci-test-secret-key-sentinel-mobile-mvp"
+          OPENROUTER_API_KEY: ""
+          MOBSF_ENABLED: "False"
 
   frontend-build:
-    name: Frontend Build & Typecheck
+    name: Frontend Enterprise Console Build
     runs-on: ubuntu-latest
     defaults:
       run:

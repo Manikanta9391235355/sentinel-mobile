@@ -1,0 +1,30 @@
+package com.sentinelmobile.data.db
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+
+@Database(entities = [CachedReportEntity::class, CachedAlertEntity::class], version = 1, exportSchema = false)
+abstract class SentinelDatabase : RoomDatabase() {
+
+    abstract fun reportDao(): CachedReportDao
+    abstract fun alertDao(): CachedAlertDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: SentinelDatabase? = null
+
+        fun getDatabase(context: Context): SentinelDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    SentinelDatabase::class.java,
+                    "sentinel_mobile_db"
+                ).fallbackToDestructiveMigration().build()
+                INSTANCE = instance
+                instance
+            }
+        }
+    }
+}

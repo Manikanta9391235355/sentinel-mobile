@@ -1,0 +1,6 @@
+<resources>
+    <color name="sentinel_teal">#0D9488</color>
+    <color name="sentinel_dark_bg">#0F172A</color>
+    <color name="sentinel_surface">#1E293B</color>
+    <color name="sentinel_text">#F8FAFC</color>
+</resources>

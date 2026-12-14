@@ -8,64 +8,62 @@ export default {
   theme: {
     extend: {
       colors: {
-        // Subtle Ocean-Teal Accent System
-        ocean: {
-          50: "#f0fdfa",
-          100: "#ccfbf1",
-          200: "#99f6e4",
-          300: "#5eead4",
-          400: "#2dd4bf",
-          500: "#14b8a6",
-          600: "#0d9488",
-          700: "#0f766e",
-          800: "#115e59",
-          900: "#134e4a",
-          950: "#042f2e",
-        },
-        // Strict specification theme tokens
-        light: {
-          bg: "#FFFFFF",
-          sidebar: "#F9F9F9",
-          text: "#202123",
-          muted: "#6B7280",
-          border: "#E5E7EB",
-          input: "#F4F4F4",
-        },
-        dark: {
-          bg: "#212121",
-          sidebar: "#171717",
-          text: "#ECECEC",
-          muted: "#A1A1AA",
-          border: "#353535",
-          input: "#303030",
+        sentinel: {
+          bg: "#0a0a0f",
+          surface: "#14141d",
+          surfaceHover: "#1b1b26",
+          accent: "#0ea5e9",       // Primary Sky Blue
+          violet: "#8B5CF6",       // Secondary Violet
+          accentGlow: "rgba(14, 165, 233, 0.15)",
+          violetGlow: "rgba(139, 92, 246, 0.15)",
+          border: "rgba(255, 255, 255, 0.08)",
+          borderHover: "rgba(255, 255, 255, 0.16)",
+          borderAccent: "rgba(14, 165, 233, 0.35)",
+          muted: "#94a3b8",
+          darkMuted: "#64748b",
         },
       },
       fontFamily: {
-        sans: [
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Inter",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Arial",
-          "sans-serif",
-        ],
-        mono: [
-          "JetBrains Mono",
-          "Fira Code",
-          "ui-monospace",
-          "SFMono-Regular",
-          "Menlo",
-          "Monaco",
-          "Consolas",
-          "monospace",
-        ],
+        heading: ["'Cabinet Grotesk'", "Syne", "Inter", "-apple-system", "sans-serif"],
+        body: ["Satoshi", "Inter", "-apple-system", "sans-serif"],
+        mono: ["'JetBrains Mono'", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
-      maxWidth: {
-        chat: "800px",
+      letterSpacing: {
+        widestTechnical: "0.2em",
+      },
+      backgroundImage: {
+        'gradient-radial-mesh': 'radial-gradient(var(--tw-gradient-stops))',
+        'cta-gradient': 'linear-gradient(135deg, #0ea5e9 0%, #8B5CF6 50%, #0ea5e9 100%)',
+      },
+      backgroundSize: {
+        '200%': '200% 200%',
+      },
+      keyframes: {
+        shimmer: {
+          '0%, 100%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+        },
+        gradientShift: {
+          '0%': { backgroundPosition: '0% 50%' },
+          '50%': { backgroundPosition: '100% 50%' },
+          '100%': { backgroundPosition: '0% 50%' },
+        },
+        revealUp: {
+          '0%': { opacity: '0', transform: 'translateY(18px)' },
+          '100%': { opacity: '1', transform: 'translateY(0)' },
+        },
+        floating: {
+          '0%, 100%': { transform: 'translateY(0px)' },
+          '50%': { transform: 'translateY(-6px)' },
+        },
+      },
+      animation: {
+        shimmer: 'shimmer 4s ease infinite',
+        'gradient-shift': 'gradientShift 3s ease infinite',
+        'reveal-up': 'revealUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        floating: 'floating 4s ease-in-out infinite',
       },
     },
   },
   plugins: [],
-}
+};

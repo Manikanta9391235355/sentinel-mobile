@@ -32,10 +32,12 @@ venv/
 ENV/
 env/
 
-# Databases
+# Databases & Runtime Storage
 *.db
 *.sqlite3
 chat.db
+data_storage/
+backend/data_storage/
 
 # Testing
 .pytest_cache/
@@ -59,3 +61,16 @@ dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# Unrelated nested project workspace
+cinematch-ai/
+
+# Android signing & build artifacts
+*.jks
+*.keystore
+mobile-android/keystore.properties
+mobile-android/.gradle/
+mobile-android/app/build/
+mobile-android/local.properties
+*.apk
+/Sentinel_Mobile_Architecture_and_ML.pdf

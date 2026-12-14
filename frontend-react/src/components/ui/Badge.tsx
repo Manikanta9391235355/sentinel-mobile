@@ -1,31 +1,43 @@
 import React from 'react';
 
-interface BadgeProps {
+export interface BadgeProps {
+  variant?: 'clean' | 'guarded' | 'moderate' | 'high' | 'critical' | 'inconclusive' | 'neutral' | 'accent';
+  size?: 'xs' | 'sm' | 'md';
   children: React.ReactNode;
-  variant?: 'low' | 'medium' | 'high' | 'critical' | 'neutral' | 'brand';
-  size?: 'sm' | 'md';
+  icon?: React.ReactNode;
+  className?: string;
 }
 
-export const Badge: React.FC<BadgeProps> = ({ children, variant = 'neutral', size = 'sm' }) => {
-  const variantStyles = {
-    low: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-800/40',
-    medium: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-800/40',
-    high: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/40 dark:text-orange-400 dark:border-orange-800/40',
-    critical: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-800/40',
-    neutral: 'bg-zinc-100 text-zinc-700 border-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
-    brand: 'bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-950/40 dark:text-brand-400 dark:border-brand-800/40',
+export const Badge: React.FC<BadgeProps> = ({
+  variant = 'neutral',
+  size = 'sm',
+  children,
+  icon,
+  className = '',
+}) => {
+  const sizeClasses = {
+    xs: 'text-[9px] px-1.5 py-0.5 gap-1',
+    sm: 'text-[10px] px-2 py-0.5 gap-1.5',
+    md: 'text-xs px-2.5 py-1 gap-2',
   };
 
-  const sizeStyles = {
-    sm: 'text-[11px] px-2 py-0.5',
-    md: 'text-xs px-2.5 py-1',
+  const variantClasses = {
+    clean: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+    guarded: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
+    moderate: 'bg-amber-500/10 text-amber-400 border-amber-500/30',
+    high: 'bg-rose-500/10 text-rose-400 border-rose-500/30',
+    critical: 'bg-red-600/20 text-red-400 border-red-500/40 shadow-sm shadow-red-500/10',
+    inconclusive: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+    neutral: 'bg-white/5 text-slate-300 border-white/10',
+    accent: 'bg-gradient-to-r from-sky-500/10 to-violet-500/10 text-sky-300 border-sky-500/30',
   };
 
   return (
     <span
-      className={`inline-flex items-center font-medium border rounded-md uppercase tracking-wider ${sizeStyles[size]} ${variantStyles[variant]}`}
+      className={`meta-technical font-bold border rounded-md inline-flex items-center select-none ${sizeClasses[size]} ${variantClasses[variant]} ${className}`}
     >
-      {children}
+      {icon && <span className="flex-shrink-0">{icon}</span>}
+      <span>{children}</span>
     </span>
   );
 };

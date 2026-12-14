@@ -1,3 +1,3 @@
-from app.api.routes import router
+from app.api.v1.api import api_router
 
-__all__ = ["router"]
+__all__ = ["api_router"]
