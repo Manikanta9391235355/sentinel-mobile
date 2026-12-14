@@ -10,9 +10,6 @@ jobs:
   backend-test:
     name: Backend Tests & Security Engine Validation
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
 
     steps:
       - name: Checkout Code
@@ -27,12 +24,18 @@ jobs:
       - name: Install Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements-dev.txt
+          pip install -r backend/requirements-dev.txt
+
+      - name: Generate Synthetic Benchmark Samples
+        run: |
+          python samples/generate_sample_apk.py
+          python samples/generate_sample_ipa.py
 
       - name: Run Core Security Pytest Suite
         run: |
-          python -m pytest tests -v
+          python -m pytest backend/tests -v
         env:
+          PYTHONPATH: "backend"
           DATABASE_URL: "sqlite+aiosqlite:///:memory:"
           SECRET_KEY: "ci-test-secret-key-sentinel-mobile-mvp"
           OPENROUTER_API_KEY: ""
